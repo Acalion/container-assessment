@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: muchtodo-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: muchtodo
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - muchtodo-network
+
+  backend:
+    build: .
+    container_name: muchtodo-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongodb
+    environment:
+      PORT: 8080
+      MONGO_URI: mongodb://admin:password123@mongodb:27017/muchtodo?authSource=admin
+      DB_NAME: muchtodo
+    networks:
+      - muchtodo-network
+
+networks:
+  muchtodo-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
